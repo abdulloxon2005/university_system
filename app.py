@@ -60,7 +60,7 @@ def create_app():
 
     app.before_request(joriy_foydalanuvchi)
     app.before_request(csrf_tekshir)
-    app.jinja_env.globals.update(csrf=csrf_token, KUNLAR=KUNLAR)
+    app.jinja_env.globals.update(csrf=csrf_token, KUNLAR=KUNLAR, production=PRODUCTION)
 
     for modul in (auth, talaba, oqituvchi, admin):
         app.register_blueprint(modul.bp)

@@ -11,6 +11,7 @@
     <label>Parol<input name="parol" type="password" autocomplete="current-password" required></label>
     <button>Kirish</button>
   </form>
+  {% if not production %}
   <details class="demo">
     <summary>Sinov uchun loginlar</summary>
     <table>
@@ -19,5 +20,6 @@
       <tr><td>Talaba</td><td><code>dilnoza</code> / <code>12345</code></td></tr>
     </table>
   </details>
+  {% endif %}
 </div>
 {% endblock %}
