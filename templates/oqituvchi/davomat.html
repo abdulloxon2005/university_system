@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Davomat{% endblock %}
+{% block content %}
+<h1>Davomat olish</h1>
+<form method="get" class="card toolbar">
+  <label>Dars
+    <select name="dars" required>
+      <option value="">— tanlang —</option>
+      {% for d in darslar %}
+        <option value="{{ d.id }}" {{ 'selected' if d.id == dars_id }}>{{ KUNLAR[d.kun] }} {{ d.vaqt }} · {{ d.fan }} · {{ d.guruh }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Sana<input type="date" name="sana" value="{{ sana or '' }}"></label>
+  <button>Ochish</button>
+</form>
+
+{% if talabalar is not none %}
+<form method="post" class="card">
+  <input type="hidden" name="csrf" value="{{ csrf() }}">
+  <input type="hidden" name="dars" value="{{ dars_id }}">
+  <input type="hidden" name="sana" value="{{ sana }}">
+  <div class="card-head">
+    <h2>{{ dars.fan }} · {{ dars.guruh }} · {{ sana }}</h2>
+    {% if olingan %}<span class="badge bajarildi">Avval saqlangan</span>{% endif %}
+  </div>
+  <table>
+    <thead><tr><th>Talaba</th>{% for k, nom in holatlar.items() %}<th>{{ nom }}</th>{% endfor %}</tr></thead>
+    <tbody>
+    {% for t in talabalar %}
+      <tr><td>{{ t.ism }}</td>
+      {% for k, nom in holatlar.items() %}
+        <td><label class="radio"><input type="radio" name="h_{{ t.id }}" value="{{ k }}" {{ 'checked' if t.holat == k }}> <span class="sr">{{ nom }}</span></label></td>
+      {% endfor %}</tr>
+    {% else %}
+      <tr><td colspan="4" class="muted">Guruhda talaba yo‘q.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <button>Davomatni saqlash</button>
+</form>
+{% endif %}
+{% endblock %}

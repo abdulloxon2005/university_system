@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Topshiriqlar{% endblock %}
+{% block content %}
+<h1>Topshiriqlar</h1>
+<div class="grid2 wide-left">
+  <section class="card">
+    <h2>Berilgan topshiriqlar</h2>
+    {% for t in royxat %}
+      <div class="task big {{ t.holat }}">
+        <div class="grow"><strong>{{ t.sarlavha }}</strong><small>{{ t.fan }} · {{ t.guruh }} · muddat: {{ t.muddat }}</small>
+        {% if t.tavsif %}<p>{{ t.tavsif }}</p>{% endif %}</div>
+        <span class="badge oddiy">{{ t.bajarganlar }}/{{ t.jami }} bajardi</span>
+        <form method="post" action="{{ url_for('oqituvchi.topshiriq_ochirish', tid=t.id) }}" onsubmit="return confirm('Topshiriq o‘chirilsinmi?')">
+          <input type="hidden" name="csrf" value="{{ csrf() }}"><button class="link danger">O‘chirish</button>
+        </form>
+      </div>
+    {% else %}
+      <p class="muted">Hali topshiriq bermagansiz.</p>
+    {% endfor %}
+  </section>
+  <section class="card">
+    <h2>Yangi topshiriq</h2>
+    <form method="post" class="stack">
+      <input type="hidden" name="csrf" value="{{ csrf() }}">
+      <label>Fan va guruh
+        <select name="juft" required>
+          <option value="">— tanlang —</option>
+          {% for j in juftlar %}<option value="{{ j.fan_id }}:{{ j.guruh_id }}">{{ j.fan }} · {{ j.guruh }}</option>{% endfor %}
+        </select>
+      </label>
+      <label>Nomi<input name="sarlavha" required minlength="3"></label>
+      <label>Tavsif<textarea name="tavsif" rows="3"></textarea></label>
+      <label>Muddat<input type="date" name="muddat" min="{{ bugun }}" required></label>
+      <button>Topshiriq berish</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

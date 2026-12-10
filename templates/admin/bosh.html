@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Administrator{% endblock %}
+{% block content %}
+<h1>Boshqaruv paneli</h1>
+<div class="stats">
+  <a class="stat" href="{{ url_for('admin.foydalanuvchilar_sahifa') }}"><span>{{ s.get('talaba', 0) }}</span><small>Talaba</small></a>
+  <a class="stat" href="{{ url_for('admin.foydalanuvchilar_sahifa') }}"><span>{{ s.get('oqituvchi', 0) }}</span><small>O‘qituvchi</small></a>
+  <a class="stat" href="{{ url_for('admin.oquv_sahifa') }}"><span>{{ s.guruhlar }}</span><small>Guruh</small></a>
+  <a class="stat" href="{{ url_for('admin.oquv_sahifa') }}"><span>{{ s.fanlar }}</span><small>Fan</small></a>
+  <a class="stat" href="{{ url_for('admin.jadval') }}"><span>{{ s.darslar }}</span><small>Haftalik dars</small></a>
+</div>
+<div class="card">
+  <h2>Tizimni sozlash tartibi</h2>
+  <ol class="steps">
+    <li><a href="{{ url_for('admin.oquv_sahifa') }}">Guruhlar</a> yarating.</li>
+    <li><a href="{{ url_for('admin.foydalanuvchilar_sahifa') }}">O‘qituvchi va talabalarni</a> qo‘shing (talabani guruhga biriktiring).</li>
+    <li><a href="{{ url_for('admin.oquv_sahifa') }}">Fanlarni</a> qo‘shib, o‘qituvchiga biriktiring.</li>
+    <li><a href="{{ url_for('admin.jadval') }}">Dars jadvalini</a> tuzing — shundan so‘ng o‘qituvchi davomat va baho kirita oladi.</li>
+  </ol>
+</div>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Davomat{% endblock %}
+{% block content %}
+<h1>Davomat</h1>
+<div class="stats">
+  <div class="stat"><span>{{ umumiy ~ '%' if umumiy is not none else '—' }}</span><small>Umumiy qatnashish</small></div>
+</div>
+<div class="grid2">
+  <section class="card">
+    <h2>Fanlar bo‘yicha</h2>
+    {% for f in fanlar %}
+      <div class="bar-row">
+        <div class="bar-head"><b>{{ f.fan }}</b><span class="{{ 'warn' if f.xavf }}">{{ f.foiz }}%{{ ' · diqqat!' if f.xavf }}</span></div>
+        <div class="bar"><i style="width: {{ f.foiz }}%" class="{{ 'warn' if f.xavf }}"></i></div>
+        <small class="muted">{{ f.keldi }} ta keldi · {{ f.kelmadi }} ta sababsiz · {{ f.sababli }} ta sababli</small>
+      </div>
+    {% else %}
+      <p class="muted">Hali davomat olinmagan.</p>
+    {% endfor %}
+  </section>
+  <section class="card">
+    <h2>Qoldirilgan darslar</h2>
+    {% for q in qoldirgan %}
+      <div class="task"><div><strong>{{ q.fan }}</strong><small>{{ q.sana }}</small></div><span class="badge {{ 'kechikdi' if q.holat == 'kelmadi' else 'oddiy' }}">{{ 'Sababsiz' if q.holat == 'kelmadi' else 'Sababli' }}</span></div>
+    {% else %}
+      <p class="muted">Birorta ham dars qoldirilmagan 👏</p>
+    {% endfor %}
+  </section>
+</div>
+{% endblock %}

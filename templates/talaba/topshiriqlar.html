@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Topshiriq va eslatmalar{% endblock %}
+{% block content %}
+<h1>Topshiriq va eslatmalar</h1>
+<div class="grid2 wide-left">
+  <section class="card">
+    <h2>O‘qituvchilar bergan topshiriqlar</h2>
+    {% for t in royxat %}
+    <div class="task big {{ t.holat }}">
+      <form method="post" action="{{ url_for('talaba.topshiriq_belgilash', tid=t.id) }}">
+        <input type="hidden" name="csrf" value="{{ csrf() }}">
+        <input type="hidden" name="bajarildi" value="{{ '0' if t.bajarildi else '1' }}">
+        <button class="check {{ 'on' if t.bajarildi }}" title="{{ 'Bajarilmagan deb belgilash' if t.bajarildi else 'Bajarildi deb belgilash' }}">{{ '✓' if t.bajarildi else '' }}</button>
+      </form>
+      <div class="grow">
+        <strong>{{ t.sarlavha }}</strong>
+        <small>{{ t.fan }} · muddat: {{ t.muddat }}</small>
+        {% if t.tavsif %}<p>{{ t.tavsif }}</p>{% endif %}
+      </div>
+      <span class="badge {{ t.holat }}">{{ t.holat_matn }}</span>
+    </div>
+    {% else %}
+    <p class="muted">Hozircha topshiriq yo‘q.</p>
+    {% endfor %}
+  </section>
+
+  <section class="card">
+    <h2>Shaxsiy eslatmalarim</h2>
+    <form method="post" action="{{ url_for('talaba.eslatma_qoshish') }}" class="stack">
+      <input type="hidden" name="csrf" value="{{ csrf() }}">
+      <label>Nima qilish kerak?<input name="matn" maxlength="200" placeholder="Masalan: kutubxonaga kitob qaytarish" required></label>
+      <label>Muddat<input type="date" name="muddat" required></label>
+      <button>Eslatma qo‘shish</button>
+    </form>
+    <div class="eslatmalar">
+    {% for e in eslatmalar %}
+      <div class="task {{ e.holat }}">
+        <form method="post" action="{{ url_for('talaba.eslatma_belgilash', eid=e.id) }}">
+          <input type="hidden" name="csrf" value="{{ csrf() }}">
+          <input type="hidden" name="bajarildi" value="{{ '0' if e.bajarildi else '1' }}">
+          <button class="check {{ 'on' if e.bajarildi }}" title="Belgilash">{{ '✓' if e.bajarildi else '' }}</button>
+        </form>
+        <div class="grow"><strong>{{ e.matn }}</strong><small>{{ e.muddat }} · <span class="{{ 'warn' if e.holat in ('kechikdi','shoshilinch') }}">{{ e.holat_matn }}</span></small></div>
+        <form method="post" action="{{ url_for('talaba.eslatma_ochirish', eid=e.id) }}">
+          <input type="hidden" name="csrf" value="{{ csrf() }}">
+          <button class="link danger" title="O‘chirish" aria-label="O‘chirish">✕</button>
+        </form>
+      </div>
+    {% else %}
+      <p class="muted">Eslatmalar yo‘q. Imtihon, to‘lov yoki boshqa muhim sanalarni shu yerga yozib qo‘ying.</p>
+    {% endfor %}
+    </div>
+  </section>
+</div>
+{% endblock %}

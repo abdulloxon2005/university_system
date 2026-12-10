@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Foydalanuvchilar{% endblock %}
+{% block content %}
+<h1>Foydalanuvchilar</h1>
+<div class="grid2 wide-left">
+  <section class="card">
+    <table>
+      <thead><tr><th>Ism</th><th>Login</th><th>Rol</th><th>Guruh</th><th></th></tr></thead>
+      <tbody>
+      {% for u in royxat %}
+        <tr>
+          <td>{{ u.ism }}</td><td><code>{{ u.login }}</code></td>
+          <td><span class="badge rol-{{ u.rol }}">{{ {'admin':'Admin','oqituvchi':'O‘qituvchi','talaba':'Talaba'}[u.rol] }}</span></td>
+          <td>{{ u.guruh or '' }}</td>
+          <td class="actions">
+            <details><summary>Parol</summary>
+              <form method="post" action="{{ url_for('admin.parol_tiklash', uid=u.id) }}" class="inline">
+                <input type="hidden" name="csrf" value="{{ csrf() }}">
+                <input name="parol" placeholder="Yangi parol" minlength="5" required><button class="small">OK</button>
+              </form>
+            </details>
+            {% if u.id != g.user.id %}
+            <form method="post" action="{{ url_for('admin.foydalanuvchi_ochirish', uid=u.id) }}" onsubmit='return confirm({{ (u.ism ~ " o‘chirilsinmi? Uning baholari va davomati ham o‘chadi.")|tojson }})'>
+              <input type="hidden" name="csrf" value="{{ csrf() }}"><button class="link danger">O‘chirish</button>
+            </form>
+            {% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </section>
+  <section class="card">
+    <h2>Yangi foydalanuvchi</h2>
+    <form method="post" class="stack">
+      <input type="hidden" name="csrf" value="{{ csrf() }}">
+      <label>Ism familiya<input name="ism" required></label>
+      <label>Login<input name="login" pattern="[a-zA-Z0-9_.]{3,30}" required></label>
+      <label>Parol<input name="parol" minlength="5" required></label>
+      <label>Rol
+        <select name="rol" required>
+          <option value="talaba">Talaba</option><option value="oqituvchi">O‘qituvchi</option><option value="admin">Administrator</option>
+        </select>
+      </label>
+      <label>Guruh (talaba uchun)
+        <select name="guruh"><option value="">—</option>{% for gr in guruhlar %}<option value="{{ gr.id }}">{{ gr.nomi }}</option>{% endfor %}</select>
+      </label>
+      <button>Qo‘shish</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

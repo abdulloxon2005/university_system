@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Dars jadvali{% endblock %}
+{% block content %}
+<h1>Dars jadvali</h1>
+<form method="get" class="card toolbar">
+  <label>Guruh
+    <select name="guruh" onchange="this.form.submit()">
+      {% for gr in guruhlar %}<option value="{{ gr.id }}" {{ 'selected' if gr.id == guruh_id }}>{{ gr.nomi }}</option>{% endfor %}
+    </select>
+  </label>
+  <noscript><button>Ochish</button></noscript>
+</form>
+{% if guruh_id %}
+<div class="grid2 wide-left">
+  <section class="card">
+    <table>
+      <thead><tr><th>Kun</th><th>Vaqt</th><th>Fan</th><th>O‘qituvchi</th><th>Xona</th><th></th></tr></thead>
+      <tbody>
+      {% for d in darslar %}
+        <tr><td>{{ KUNLAR[d.kun] }}</td><td>{{ d.vaqt }}</td><td><b>{{ d.fan }}</b></td><td>{{ d.oqituvchi or '—' }}</td><td>{{ d.xona }}</td>
+        <td class="actions"><form method="post" action="{{ url_for('admin.dars_ochirish', did=d.id) }}">
+          <input type="hidden" name="csrf" value="{{ csrf() }}"><input type="hidden" name="guruh" value="{{ guruh_id }}">
+          <button class="link danger">O‘chirish</button></form></td></tr>
+      {% else %}
+        <tr><td colspan="6" class="muted">Bu guruh uchun jadval hali tuzilmagan.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </section>
+  <section class="card">
+    <h2>Dars qo‘shish</h2>
+    <form method="post" class="stack">
+      <input type="hidden" name="csrf" value="{{ csrf() }}"><input type="hidden" name="guruh" value="{{ guruh_id }}">
+      <label>Fan<select name="fan" required><option value="">— tanlang —</option>{% for f in fanlar %}<option value="{{ f.id }}">{{ f.nomi }}{{ ' · ' ~ f.oqituvchi if f.oqituvchi }}</option>{% endfor %}</select></label>
+      <label>Kun<select name="kun" required>{% for k, nom in kunlar.items() %}<option value="{{ k }}">{{ nom }}</option>{% endfor %}</select></label>
+      <label>Vaqt<input name="vaqt" type="time" required></label>
+      <label>Xona<input name="xona" placeholder="Masalan: 304"></label>
+      <button>Qo‘shish</button>
+    </form>
+  </section>
+</div>
+{% else %}
+<p class="muted">Avval <a href="{{ url_for('admin.oquv_sahifa') }}">guruh yarating</a>.</p>
+{% endif %}
+{% endblock %}

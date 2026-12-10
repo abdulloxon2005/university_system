@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Davomat hisoboti{% endblock %}
+{% block content %}
+<h1>Davomat hisoboti</h1>
+<form method="get" class="card toolbar">
+  <label>Fan va guruh
+    <select onchange="const [f,g]=this.value.split(':'); this.form.fan.value=f; this.form.guruh.value=g; this.form.submit()">
+      <option value="">— tanlang —</option>
+      {% for j in juftlar %}
+        <option value="{{ j.fan_id }}:{{ j.guruh_id }}" {{ 'selected' if j.fan_id == fan_id and j.guruh_id == guruh_id }}>{{ j.fan }} · {{ j.guruh }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <input type="hidden" name="fan" value="{{ fan_id or '' }}">
+  <input type="hidden" name="guruh" value="{{ guruh_id or '' }}">
+  <noscript><button>Ochish</button></noscript>
+</form>
+
+{% if hisobot %}
+<div class="stats">
+  <div class="stat"><span>{{ hisobot.ortacha ~ '%' if hisobot.ortacha is not none else '—' }}</span><small>Guruh bo‘yicha o‘rtacha</small></div>
+  <div class="stat"><span>{{ hisobot.darslar_soni }}</span><small>O‘tilgan dars</small></div>
+  <div class="stat"><span class="{{ 'warn' if hisobot.xavfdagilar }}">{{ hisobot.xavfdagilar }}</span><small>Davomati {{ hisobot.chegara }}% dan past</small></div>
+</div>
+<div class="card">
+  <div class="card-head">
+    <h2>{{ juft.fan }} · {{ juft.guruh }}</h2>
+    <a class="btn small ghost" href="{{ url_for('oqituvchi.davomat_excel', fan=fan_id, guruh=guruh_id) }}">⬇ Excel (.xlsx)</a>
+  </div>
+  <table>
+    <thead><tr><th>Talaba</th><th>Jami</th><th>Keldi</th><th>Sababsiz</th><th>Sababli</th><th style="width:34%">Davomat</th></tr></thead>
+    <tbody>
+    {% for t in hisobot.talabalar %}
+      <tr>
+        <td><b>{{ t.ism }}</b>{% if t.xavf %} <span class="badge kechikdi">Diqqat</span>{% endif %}</td>
+        <td>{{ t.jami }}</td><td>{{ t.keldi }}</td><td class="{{ 'warn' if t.kelmadi }}">{{ t.kelmadi }}</td><td>{{ t.sababli }}</td>
+        <td>
+          {% if t.foiz is not none %}
+            <div class="bar-inline"><div class="bar"><i style="width: {{ t.foiz }}%" class="{{ 'warn' if t.xavf }}"></i></div><b class="{{ 'warn' if t.xavf }}">{{ t.foiz }}%</b></div>
+          {% else %}<span class="muted">Davomat olinmagan</span>{% endif %}
+        </td>
+      </tr>
+    {% else %}
+      <tr><td colspan="6" class="muted">Guruhda talaba yo‘q.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <p class="muted note">Ro‘yxat davomati eng pastdan boshlab tartiblangan. Excel faylida sana bo‘yicha to‘liq jurnal ham bor.</p>
+</div>
+{% elif not fan_id %}
+<p class="muted">Hisobotni ko‘rish uchun fan va guruhni tanlang.</p>
+{% endif %}
+{% endblock %}

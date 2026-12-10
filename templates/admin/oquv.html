@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Guruh va fanlar{% endblock %}
+{% block content %}
+<h1>Guruh va fanlar</h1>
+<div class="grid2">
+  <section class="card">
+    <h2>Guruhlar</h2>
+    <table>
+      <thead><tr><th>Nomi</th><th>Talabalar</th><th></th></tr></thead>
+      <tbody>
+      {% for gr in guruhlar %}
+        <tr><td><b>{{ gr.nomi }}</b></td><td>{{ gr.talabalar }}</td>
+        <td class="actions"><form method="post" action="{{ url_for('admin.guruh_ochirish', gid=gr.id) }}" onsubmit='return confirm({{ (gr.nomi ~ " guruhi o‘chirilsinmi? Jadvali va topshiriqlari ham o‘chadi.")|tojson }})'>
+          <input type="hidden" name="csrf" value="{{ csrf() }}"><button class="link danger">O‘chirish</button></form></td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    <form method="post" class="inline-form">
+      <input type="hidden" name="csrf" value="{{ csrf() }}"><input type="hidden" name="tur" value="guruh">
+      <input name="nomi" placeholder="Masalan: KI-24" required><button>Qo‘shish</button>
+    </form>
+  </section>
+  <section class="card">
+    <h2>Fanlar</h2>
+    <table>
+      <thead><tr><th>Fan</th><th>Kredit</th><th>O‘qituvchi</th><th></th></tr></thead>
+      <tbody>
+      {% for f in fanlar %}
+        <tr><td><b>{{ f.nomi }}</b></td><td>{{ f.kredit }}</td><td>{{ f.oqituvchi or '—' }}</td>
+        <td class="actions"><form method="post" action="{{ url_for('admin.fan_ochirish', fid=f.id) }}" onsubmit='return confirm({{ (f.nomi ~ " o‘chirilsinmi? Unga oid baholar ham o‘chadi.")|tojson }})'>
+          <input type="hidden" name="csrf" value="{{ csrf() }}"><button class="link danger">O‘chirish</button></form></td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    <form method="post" class="inline-form">
+      <input type="hidden" name="csrf" value="{{ csrf() }}"><input type="hidden" name="tur" value="fan">
+      <input name="nomi" placeholder="Fan nomi" required>
+      <input name="kredit" type="number" min="1" max="20" placeholder="Kredit" required class="num">
+      <select name="oqituvchi"><option value="">O‘qituvchi</option>{% for o in oqituvchilar %}<option value="{{ o.id }}">{{ o.ism }}</option>{% endfor %}</select>
+      <button>Qo‘shish</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

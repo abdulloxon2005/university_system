@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Bosh sahifa{% endblock %}
+{% block content %}
+<p class="eyebrow">{{ kun_nomi }}</p>
+<h1>Xush kelibsiz, {{ g.user.ism }}</h1>
+<div class="stats">
+  <div class="stat"><span>{{ bugun|length }}</span><small>Bugungi dars</small></div>
+  <div class="stat"><span>{{ haftalik }}</span><small>Haftalik dars</small></div>
+  <div class="stat"><span>{{ juftlar|length }}</span><small>Fan va guruh</small></div>
+</div>
+<div class="grid2">
+  <section class="card">
+    <h2>Bugungi darslarim</h2>
+    {% for d in bugun %}
+      <div class="lesson"><b>{{ d.vaqt }}</b><div class="grow"><strong>{{ d.fan }}</strong><small>{{ d.guruh }} · {{ d.xona }}-xona</small></div>
+      <a class="btn small" href="{{ url_for('oqituvchi.davomat', dars=d.id) }}">Davomat olish</a></div>
+    {% else %}
+      <p class="muted">Bugun darsingiz yo‘q.</p>
+    {% endfor %}
+  </section>
+  <section class="card">
+    <h2>Fanlarim va guruhlarim</h2>
+    {% for j in juftlar %}
+      <div class="lesson"><div class="grow"><strong>{{ j.fan }}</strong><small>{{ j.guruh }}</small></div>
+      <a class="btn small ghost" href="{{ url_for('oqituvchi.baholar', fan=j.fan_id, guruh=j.guruh_id) }}">Baholar</a>
+      <a class="btn small ghost" href="{{ url_for('oqituvchi.davomat_hisoboti', fan=j.fan_id, guruh=j.guruh_id) }}">Davomat</a></div>
+    {% else %}
+      <p class="muted">Sizga hali fan biriktirilmagan. Administratorga murojaat qiling.</p>
+    {% endfor %}
+  </section>
+</div>
+{% endblock %}

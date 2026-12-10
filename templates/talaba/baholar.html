@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Baholar{% endblock %}
+{% block content %}
+<h1>Baholar va GPA</h1>
+<div class="stats">
+  <div class="stat"><span>{{ gpa if gpa is not none else '—' }}</span><small>GPA · yakunlangan fanlar bo‘yicha, kredit hisobga olingan</small></div>
+</div>
+<div class="card">
+<table>
+  <thead><tr><th>Fan</th><th>Kredit</th><th>Joriy /30</th><th>Oraliq /20</th><th>Yakuniy /50</th><th>Jami</th><th>Baho</th></tr></thead>
+  <tbody>
+  {% for f in fanlar %}
+    <tr>
+      <td><b>{{ f.nomi }}</b><small class="block muted">{{ f.oqituvchi or '' }}</small></td>
+      <td>{{ f.kredit }}</td>
+      <td>{{ f.ballar.joriy if f.ballar.joriy is defined else '—' }}</td>
+      <td>{{ f.ballar.oraliq if f.ballar.oraliq is defined else '—' }}</td>
+      <td>{{ f.ballar.yakuniy if f.ballar.yakuniy is defined else '—' }}</td>
+      <td><b>{{ f.jami if f.jami is not none else '—' }}</b></td>
+      <td><span class="badge g{{ f.baho or 0 }}">{{ f.baho_nomi }}{{ ' (' ~ f.baho ~ ')' if f.baho }}</span></td>
+    </tr>
+  {% else %}
+    <tr><td colspan="7" class="muted">Hali fanlar biriktirilmagan.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+<p class="muted note">Baholash: 86–100 — A’lo (5), 71–85 — Yaxshi (4), 55–70 — Qoniqarli (3), 55 dan past — Qoniqarsiz (2).</p>
+{% endblock %}

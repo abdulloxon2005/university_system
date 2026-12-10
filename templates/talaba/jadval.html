@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Dars jadvali{% endblock %}
+{% block content %}
+<h1>Haftalik dars jadvali</h1>
+<div class="week">
+  {% for kun, darslar in kunlar.items() %}
+  <section class="card day {{ 'today' if kun == bugun }}">
+    <h3>{{ KUNLAR[kun] }}</h3>
+    {% for d in darslar %}
+      <div class="lesson"><b>{{ d.vaqt }}</b><div><strong>{{ d.fan }}</strong><small>{{ d.xona }}-xona · {{ d.oqituvchi or '—' }}</small></div></div>
+    {% else %}
+      <p class="muted">Dars yo‘q</p>
+    {% endfor %}
+  </section>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,23 @@
+# Nusxa: /etc/nginx/sites-available/universitet  (DOMEN ni o'z domeningizga almashtiring)
+# Yoqish: ln -s /etc/nginx/sites-available/universitet /etc/nginx/sites-enabled/
+#         nginx -t && systemctl reload nginx
+# HTTPS:  certbot --nginx -d DOMEN   (certbot 443 blokini o'zi qo'shadi)
+
+# Kirishda brute-force'ga qarshi: IP bo'yicha daqiqasiga 10 ta so'rov
+limit_req_zone $binary_remote_addr zone=kirish:10m rate=10r/m;
+
+server {
+    listen 80;
+    server_name DOMEN;
+
+    client_max_body_size 1m;
+
+    location = /kirish {
+        limit_req zone=kirish burst=5 nodelay;
+        include /etc/nginx/univ_proxy.conf;
+    }
+
+    location / {
+        include /etc/nginx/univ_proxy.conf;
+    }
+}

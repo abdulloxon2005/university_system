@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Bosh sahifa{% endblock %}
+{% block content %}
+<p class="eyebrow">{{ kun_nomi }}</p>
+<h1>Salom, {{ g.user.ism.split()[0] }}!</h1>
+
+<div class="stats">
+  <a class="stat" href="{{ url_for('talaba.baholar') }}"><span>{{ gpa if gpa is not none else '—' }}</span><small>GPA (5 ballik)</small></a>
+  <a class="stat" href="{{ url_for('talaba.davomat') }}"><span>{{ davomat ~ '%' if davomat is not none else '—' }}</span><small>Davomat</small></a>
+  <a class="stat" href="{{ url_for('talaba.topshiriqlar') }}"><span>{{ ochiq_soni }}</span><small>Bajarilmagan topshiriq</small></a>
+  <div class="stat"><span>{{ fanlar_soni }}</span><small>Fan</small></div>
+</div>
+
+<div class="grid2">
+  <section class="card">
+    <h2>Bugungi darslar</h2>
+    {% for d in bugun %}
+      <div class="lesson"><b>{{ d.vaqt }}</b><div><strong>{{ d.fan }}</strong><small>{{ d.xona }}-xona · {{ d.oqituvchi or '—' }}</small></div></div>
+    {% else %}
+      <p class="muted">Bugun dars yo‘q. Dam oling! 🙂</p>
+    {% endfor %}
+    <a class="more" href="{{ url_for('talaba.jadval') }}">Haftalik jadval →</a>
+  </section>
+  <section class="card">
+    <h2>Yaqin muddatlar</h2>
+    {% for m in muddatlar %}
+      <div class="task {{ m.holat }}"><div><strong>{{ m.nom }}</strong><small>{{ m.izoh }} · {{ m.muddat }}</small></div><span class="badge {{ m.holat }}">{{ m.holat_matn }}</span></div>
+    {% else %}
+      <p class="muted">Yaqin muddatlar yo‘q ✓</p>
+    {% endfor %}
+    <a class="more" href="{{ url_for('talaba.topshiriqlar') }}">Topshiriq va eslatmalar →</a>
+  </section>
+</div>
+{% endblock %}

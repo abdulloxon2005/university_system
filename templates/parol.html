@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Parol{% endblock %}
+{% block content %}
+<h1>Parolni almashtirish</h1>
+<div class="card narrow">
+  <form method="post" class="stack">
+    <input type="hidden" name="csrf" value="{{ csrf() }}">
+    <label>Joriy parol<input name="eski" type="password" required></label>
+    <label>Yangi parol<input name="yangi" type="password" minlength="5" required></label>
+    <label>Yangi parolni takrorlang<input name="takror" type="password" minlength="5" required></label>
+    <button>Saqlash</button>
+  </form>
+</div>
+{% endblock %}

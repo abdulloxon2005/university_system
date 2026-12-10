@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Kirish{% endblock %}
+{% block content %}
+<div class="login">
+  <span class="logo big">U</span>
+  <h1>Universitet axborot tizimi</h1>
+  <p class="muted">Tizimga kirish uchun login va parolingizni kiriting</p>
+  <form method="post" class="stack">
+    <input type="hidden" name="csrf" value="{{ csrf() }}">
+    <label>Login<input name="login" autocomplete="username" required autofocus></label>
+    <label>Parol<input name="parol" type="password" autocomplete="current-password" required></label>
+    <button>Kirish</button>
+  </form>
+  <details class="demo">
+    <summary>Sinov uchun loginlar</summary>
+    <table>
+      <tr><td>Administrator</td><td><code>admin</code> / <code>admin123</code></td></tr>
+      <tr><td>O‘qituvchi</td><td><code>aliyev</code> / <code>12345</code></td></tr>
+      <tr><td>Talaba</td><td><code>dilnoza</code> / <code>12345</code></td></tr>
+    </table>
+  </details>
+</div>
+{% endblock %}

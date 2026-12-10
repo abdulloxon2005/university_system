@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block title %}HEMIS ma‘lumotlarim{% endblock %}
+{% block content %}
+<h1>HEMIS ma‘lumotlarim</h1>
+
+<div class="grid2 wide-left">
+  <section class="card">
+    <h2>{{ 'Ma‘lumotlarni yangilash' if m else 'HEMIS bilan bog‘lash' }}</h2>
+    <p class="muted">Universitetingiz HEMIS talabalar portalidagi login va parolingizni kiriting. Ilova portalga kirib, fanlaringiz, dars jadvali va davomatingizni olib keladi.</p>
+    <form method="post" class="stack" autocomplete="off">
+      <input type="hidden" name="csrf" value="{{ csrf() }}">
+      <label>Portal manzili
+        <input name="portal" value="{{ m.portal if m else '' }}" placeholder="https://student.universitetingiz.uz" required>
+        <small>HEMIS’ga kirish uchun brauzerda ochadigan manzilingiz</small>
+      </label>
+      <label>HEMIS login (talaba ID)<input name="login" required></label>
+      <label>HEMIS parol<input name="parol" type="password" required></label>
+      <button>{{ 'Yangilash' if m else 'Bog‘lash va ma‘lumotlarni olish' }}</button>
+    </form>
+  </section>
+  <section class="card soft-card">
+    <h2>🔒 Xavfsizlik</h2>
+    <ul class="clean">
+      <li>Parolingiz <b>hech qayerda saqlanmaydi</b>: u faqat bir marta universitetingiz portaliga yuboriladi.</li>
+      <li>Ma‘lumotlar faqat <b>sizning kompyuteringizdagi</b> bazaga yoziladi.</li>
+      <li>Bu sahifa HEMIS’ning o‘zi emas. Bu sizning ilovangiz, u HEMIS’dan faqat ma‘lumot o‘qiydi va hech narsani o‘zgartirmaydi.</li>
+    </ul>
+    {% if m %}
+    <p class="muted">Oxirgi yangilanish: <b>{{ m.yangilangan }}</b><br>{{ m.portal }}</p>
+    <form method="post" action="{{ url_for('talaba.hemis_uzish') }}">
+      <input type="hidden" name="csrf" value="{{ csrf() }}"><button class="link danger">HEMIS ma‘lumotlarini o‘chirish</button>
+    </form>
+    {% endif %}
+  </section>
+</div>
+
+{% if m %}
+{% if m.semestrlar %}
+<form method="get" class="card toolbar">
+  <label>Kurs va semestr
+    <select name="semestr" onchange="this.form.submit()">
+      {% for sm in m.semestrlar %}<option value="{{ sm.raqam }}" {{ 'selected' if sm.raqam == m.tanlangan }}>{{ sm.nomi }}</option>{% endfor %}
+      <option value="hammasi" {{ 'selected' if not m.tanlangan }}>Barcha semestrlar</option>
+    </select>
+  </label>
+  <noscript><button>Ko‘rsatish</button></noscript>
+</form>
+{% endif %}
+<div class="stats">
+  <div class="stat"><span>{{ m.fanlar|length }}</span><small>Fan{{ ' · ' ~ m.tanlangan ~ '-semestr' if m.tanlangan }}</small></div>
+  <div class="stat"><span>{{ m.davomat|sum(attribute='sababsiz')|round(0)|int }}</span><small>Sababsiz qoldirilgan soat</small></div>
+  <div class="stat"><span>{{ m.davomat|sum(attribute='sababli')|round(0)|int }}</span><small>Sababli qoldirilgan soat</small></div>
+</div>
+
+<div class="grid2">
+  <section class="card">
+    <h2>Fanlarim</h2>
+    <table>
+      <thead><tr><th>Fan</th>{% if not m.tanlangan and m.semestrlar %}<th>Semestr</th>{% endif %}<th>Kredit</th><th>Soat</th><th>Ball</th></tr></thead>
+      <tbody>
+      {% for f in m.fanlar %}
+        <tr><td><b>{{ f.nomi }}</b></td>{% if not m.tanlangan and m.semestrlar %}<td>{{ f.semestr or '—' }}</td>{% endif %}<td>{{ f.kredit or '—' }}</td><td>{{ f.soat or '—' }}</td>
+        <td>{% if f.ball is not none %}{{ f.ball }}{{ '/' ~ f.maks if f.maks }}{% else %}—{% endif %}</td></tr>
+      {% else %}
+        <tr><td colspan="4" class="muted">HEMIS fanlar ro‘yxatini bermadi.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </section>
+  <section class="card">
+    <h2>Davomat (qoldirilgan soatlar)</h2>
+    <table>
+      <thead><tr><th>Fan</th><th>Sababsiz</th><th>Sababli</th></tr></thead>
+      <tbody>
+      {% for d in m.davomat %}
+        <tr><td>{{ d.fan }}</td><td class="{{ 'warn' if d.sababsiz }}">{{ d.sababsiz|round(0)|int }}</td><td>{{ d.sababli|round(0)|int }}</td></tr>
+      {% else %}
+        <tr><td colspan="3" class="muted">Qoldirilgan dars yo‘q 👏</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </section>
+</div>
+
+<section class="card">
+  <h2>Dars jadvali (HEMIS)</h2>
+  {% for kun, darslar in m.jadval.items() %}
+    <h3 class="day-title">{{ kun }}</h3>
+    {% for d in darslar %}
+      <div class="lesson"><b>{{ d.vaqt or '—' }}</b><div class="grow"><strong>{{ d.fan }}</strong>
+      <small>{{ d.turi }}{{ ' · ' ~ d.xona if d.xona }}{{ ' · ' ~ d.oqituvchi if d.oqituvchi }}</small></div></div>
+    {% endfor %}
+  {% else %}
+    <p class="muted">HEMIS jadval bermadi.</p>
+  {% endfor %}
+</section>
+
+<details class="card">
+  <summary>Texnik ma‘lumot (biror narsa chiqmasa, shuni yuboring)</summary>
+  <table>
+    {% for nom, t in m.tashxis.items() %}
+      <tr><td><code>{{ nom }}</code></td><td>{{ t.soni }} ta yozuv</td><td><small>{{ t.maydonlar|join(', ') or '—' }}</small>{% if t.semestr %}<br><small><code>{{ t.semestr }}</code></small>{% endif %}</td></tr>
+    {% endfor %}
+  </table>
+</details>
+{% endif %}
+{% endblock %}
